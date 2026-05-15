@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मातेश्वरी मित्र बैंक - Developed by Dheeraj</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --saffron: #FF6B00; --saffron-light: #FF8C33; --gold: #FFB800; --gold-light: #FFD766;
+    --deep: #1A0A00; --dark: #2D1500; --card-bg: #2A1200; --surface: #3A1E00;
+    --text: #FFF3E0; --text-muted: #C8964A; --green: #4CAF50; --green-light: #81C784;
+    --red: #F44336; --blue: #64B5F6; --border: rgba(255,107,0,0.25); --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif; background: var(--deep); color: var(--text); min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 0%, rgba(255,107,0,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(255,184,0,0.08) 0%, transparent 60%);
+  }
+  .header {
+    background: linear-gradient(135deg, #2D1500 0%, #4A2000 50%, #2D1500 100%);
+    border-bottom: 2px solid var(--saffron); padding: 0; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 30px rgba(255,107,0,0.3);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; gap: 16px; }
+  .logo-section { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 52px; height: 52px; background: linear-gradient(135deg, var(--saffron), var(--gold));
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;
+    box-shadow: 0 0 20px rgba(255,107,0,0.5); flex-shrink: 0;
+  }
+  .bank-name { font-family: 'Tiro Devanagari Hindi', serif; font-size: 22px; font-weight: 700; color: var(--gold); line-height: 1.2; text-shadow: 0 0 20px rgba(255,184,0,0.4); }
+  .bank-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+  .header-blessing { text-align: center; font-family: 'Tiro Devanagari Hindi', serif; font-size: 12px; color: var(--text-muted); display: flex; gap: 20px; }
+  .header-admin { font-size: 12px; color: var(--text-muted); text-align: right; }
+  .header-admin strong { color: var(--gold); display: block; font-size: 14px; }
+  .nav { display: flex; gap: 4px; padding: 0 24px 10px; flex-wrap: wrap; }
+  .nav-btn {
+    padding: 8px 18px; border: 1px solid var(--border); border-radius: 50px; background: transparent;
+    color: var(--text-muted); cursor: pointer; font-size: 13px; font-family: 'Tiro Devanagari Hindi', serif;
+    transition: all 0.2s; font-weight: 500;
+  }
+  .nav-btn:hover { border-color: var(--saffron); color: var(--saffron); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--saffron), var(--gold)); border-color: transparent;
+    color: white; font-weight: 600; box-shadow: 0 2px 15px rgba(255,107,0,0.4);
+  }
+  .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; text-align: center; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,107,0,0.2); }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--saffron), var(--gold)); }
+  .stat-icon { font-size: 24px; margin-bottom: 6px; }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--gold); font-family: 'Poppins', sans-serif; }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); font-family: 'Tiro Devanagari Hindi', serif; margin-top: 2px; }
+
+  .month-bar {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+  }
+  .month-bar label { font-size: 13px; color: var(--text-muted); font-family: 'Tiro Devanagari Hindi', serif; }
+  .month-bar select, .month-bar input {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+    padding: 8px 12px; font-size: 13px; font-family: 'Tiro Devanagari Hindi', serif; outline: none; transition: border-color 0.2s;
+  }
+  .month-bar select:focus, .month-bar input:focus { border-color: var(--saffron); }
+  .month-badge {
+    background: linear-gradient(135deg, var(--saffron), var(--gold)); color: white;
+    padding: 6px 16px; border-radius: 50px; font-size: 13px; font-weight: 600; font-family: 'Tiro Devanagari Hindi', serif;
+  }
+  .btn {
+    padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px;
+    font-family: 'Tiro Devanagari Hindi', serif; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--saffron), var(--gold)); color: white; box-shadow: 0 2px 12px rgba(255,107,0,0.35); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(255,107,0,0.5); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-blue { background: var(--blue); color: white; }
+  .btn-purple { background: #9C27B0; color: white; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .table-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+  .table-header { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+  .table-title { font-family: 'Tiro Devanagari Hindi', serif; font-size: 16px; font-weight: 600; color: var(--gold); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: linear-gradient(135deg, #3A1800, #4A2500); padding: 11px 10px; text-align: center;
+    color: var(--gold); font-family: 'Tiro Devanagari Hindi', serif; font-size: 12px; font-weight: 600;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  thead th:nth-child(2) { text-align: left; }
+  tbody tr { border-bottom: 1px solid rgba(255,107,0,0.08); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,107,0,0.06); }
+  tbody tr.paid-row { background: rgba(76,175,80,0.05); }
+  tbody tr.unpaid-row { background: rgba(244,67,54,0.03); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 8px 10px; text-align: center; vertical-align: middle; }
+  td:nth-child(2) { text-align: left; font-family: 'Tiro Devanagari Hindi', serif; font-size: 13px; }
+  td:first-child { color: var(--text-muted); font-weight: 600; }
+
+  .input-cell {
+    width: 90px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); text-align: center; font-size: 13px; outline: none;
+    transition: all 0.2s;
+  }
+  .input-cell:focus { border-color: var(--saffron); background: rgba(255,107,0,0.1); }
+  .input-cell.loan-input { color: var(--blue); font-weight: 600; }
+  .input-cell.interest-input { color: var(--green-light); font-weight: 600; }
+  .input-cell.total-input { background: rgba(255,184,0,0.1); color: var(--gold); font-weight: 700; border-color: var(--gold); }
+
+  .checkbox-wrapper { display: flex; align-items: center; justify-content: center; }
+  .custom-checkbox {
+    width: 20px; height: 20px; cursor: pointer; accent-color: var(--saffron);
+  }
+
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 600; }
+  .pill-green { background: rgba(76,175,80,0.2); color: var(--green-light); border: 1px solid rgba(76,175,80,0.3); }
+  .pill-red { background: rgba(244,67,54,0.2); color: #EF9A9A; border: 1px solid rgba(244,67,54,0.3); }
+  .pill-blue { background: rgba(100,181,246,0.2); color: var(--blue); border: 1px solid rgba(100,181,246,0.3); }
+  .pill-gold { background: rgba(255,184,0,0.2); color: var(--gold); border: 1px solid rgba(255,184,0,0.3); }
+  .pill-purple { background: rgba(156,39,176,0.2); color: #CE93D8; border: 1px solid rgba(156,39,176,0.3); }
+
+  .amount { font-family: 'Poppins', sans-serif; font-weight: 600; }
+  .amount-green { color: var(--green-light); }
+  .amount-gold { color: var(--gold); }
+  .amount-red { color: #EF9A9A; }
+  .amount-blue { color: var(--blue); }
+
+  tfoot td {
+    background: rgba(255,107,0,0.15); font-weight: 700; color: var(--gold);
+    font-family: 'Tiro Devanagari Hindi', serif; border-top: 2px solid var(--saffron); font-size: 14px;
+  }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200;
+    align-items: center; justify-content: center; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark); border: 1px solid var(--saffron); border-radius: 16px; padding: 28px;
+    width: 500px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h3 { font-family: 'Tiro Devanagari Hindi', serif; color: var(--gold); font-size: 18px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-family: 'Tiro Devanagari Hindi', serif; }
+  .form-group select, .form-group input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 10px 12px; font-size: 13px; font-family: 'Tiro Devanagari Hindi', serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-group select:focus, .form-group input:focus { border-color: var(--saffron); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  .photo-upload {
+    width: 60px; height: 60px; border: 2px dashed var(--border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    overflow: hidden; transition: all 0.2s; flex-shrink: 0;
+  }
+  .photo-upload:hover { border-color: var(--saffron); }
+  .photo-upload img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-upload .add-icon { font-size: 24px; color: var(--text-muted); }
+
+  .chart-container { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .chart-title { font-family: 'Tiro Devanagari Hindi', serif; color: var(--gold); font-size: 16px; margin-bottom: 15px; text-align: center; }
+
+  .whatsapp-btn {
+    background: linear-gradient(135deg, #25D366, #128C7E); color: white; padding: 10px 20px;
+    border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center;
+    gap: 8px; font-weight: 600; font-size: 14px; transition: all 0.2s;
+  }
+  .whatsapp-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(37,211,102,0.4); }
+
+  .footer {
+    text-align: center; padding: 30px 20px; border-top: 1px solid var(--border);
+    margin-top: 40px; background: linear-gradient(135deg, #2D1500, #1A0A00);
+  }
+  .footer-text { font-family: 'Tiro Devanagari Hindi', serif; color: var(--text-muted); font-size: 14px; }
+  .footer-dev { color: var(--gold); font-weight: 700; font-size: 16px; margin-top: 5px; text-shadow: 0 0 10px rgba(255,184,0,0.3); }
+  .footer-heart { color: var(--red); animation: heartbeat 1.5s infinite; }
+  @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+  .history-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .history-card-header {
+    background: linear-gradient(135deg, #3A1800, #4A2500); padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    font-family: 'Tiro Devanagari Hindi', serif; color: var(--gold); font-weight: 600;
+  }
+  .history-card-header:hover { background: linear-gradient(135deg, #4A2000, #5A3000); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .info-banner {
+    background: linear-gradient(135deg, rgba(255,107,0,0.1), rgba(255,184,0,0.08));
+    border: 1px solid rgba(255,107,0,0.3); border-radius: var(--radius); padding: 14px 18px;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+    font-family: 'Tiro Devanagari Hindi', serif; font-size: 13px; color: var(--text-muted);
+  }
+  .info-banner strong { color: var(--saffron); }
+
+  .summary-box {
+    background: linear-gradient(135deg, rgba(255,107,0,0.1), rgba(255,184,0,0.05));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+    margin-top: 16px;
+  }
+  .summary-title { font-family: 'Tiro Devanagari Hindi', serif; color: var(--gold); font-size: 14px; margin-bottom: 12px; font-weight: 600; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .summary-item { background: var(--surface); padding: 10px; border-radius: 8px; text-align: center; }
+  .summary-item .label { font-size: 11px; color: var(--text-muted); font-family: 'Tiro Devanagari Hindi', serif; }
+  .summary-item .value { font-size: 18px; font-weight: 700; color: var(--gold); }
+
+  @media (max-width: 768px) {
+    .header-blessing { display: none; }
+    .header-top { padding: 10px 14px; }
+    .main { padding: 14px; }
+    .bank-name { font-size: 16px; }
+    table { font-size: 11px; }
+    td, thead th { padding: 6px 4px; }
+    .input-cell { width: 70px; padding: 4px 6px; font-size: 11px; }
+    .modal { width: 95vw; padding: 20px; }
+  }
+
+  @media print {
+    .header, .nav, .month-bar, .btn, .table-header .btn { -webkit-print-color-adjust: exact; }
+    body { background: white; color: black; }
+  }
+
+  .no-data { text-align: center; padding: 40px; color: var(--text-muted); font-family: 'Tiro Devanagari Hindi', serif; font-size: 15px; }
+  .no-data .icon { font-size: 40px; margin-bottom: 10px; }
+  input[type="file"] { display: none; }
+  .action-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+
+  .member-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; transition: all 0.2s;
+  }
+  .member-card:hover { border-color: var(--saffron); transform: translateX(4px); }
+  .member-info { flex: 1; }
+  .member-name { font-family: 'Tiro Devanagari Hindi', serif; font-size: 15px; font-weight: 600; color: var(--gold); }
+  .member-stats { display: flex; gap: 16px; margin-top: 6px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
+  .member-stat { display: flex; align-items: center; gap: 4px; }
+
+  .google-sync-box {
+    background: linear-gradient(135deg, rgba(66,133,244,0.1), rgba(66,133,244,0.05));
+    border: 1px solid rgba(66,133,244,0.3); border-radius: var(--radius); padding: 16px;
+    margin-bottom: 20px;
+  }
+  .google-sync-box h4 { color: #4285F4; font-family: 'Tiro Devanagari Hindi', serif; margin-bottom: 10px; }
+  .google-sync-box p { color: var(--text-muted); font-size: 12px; margin-bottom: 10px; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; border-radius: 8px;
+    color: white; font-weight: 600; z-index: 1000; animation: slideInRight 0.3s ease;
+    font-family: 'Tiro Devanagari Hindi', serif; font-size: 13px;
+  }
+  @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  .toast-success { background: var(--green); }
+  .toast-error { background: var(--red); }
+  .toast-info { background: var(--blue); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo-section">
+      <div class="logo-icon">🏦</div>
+      <div>
+        <div class="bank-name">मातेश्वरी मित्र बैंक</div>
+        <div class="bank-sub">MATESHWARI MITRA BANK</div>
+      </div>
+    </div>
+    <div class="header-blessing">
+      <span>🙏 जय माता दी</span>
+      <span>🕉 श्री गणेशाय नम:</span>
+      <span>🙏 जय बाबा री</span>
+    </div>
+    <div class="header-admin">
+      <strong>श्री कृष्ण गोपाल प्रजापति</strong>
+      संचालक
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('dashboard')">📊 डैशबोर्ड</button>
+    <button class="nav-btn" onclick="showSection('entry')">✍️ मासिक जमा</button>
+    <button class="nav-btn" onclick="showSection('loans')">💰 लोन प्रबंधन</button>
+    <button class="nav-btn" onclick="showSection('history')">📋 इतिहास</button>
+    <button class="nav-btn" onclick="showSection('members')">👥 सदस्य</button>
+    <button class="nav-btn" onclick="showSection('reports')">📈 रिपोर्ट्स</button>
+    <button class="nav-btn" onclick="showSection('google')">🔵 Google Sync</button>
+  </nav>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div id="sec-dashboard" class="section active">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="month-bar">
+      <label>📅 माह चुनें:</label>
+      <select id="dashMonth" onchange="renderDashboard()"></select>
+      <select id="dashYear" onchange="renderDashboard()"></select>
+      <span class="month-badge" id="dashBadge"></span>
+      <div style="margin-left:auto;display:flex;gap:8px;">
+        <button class="btn btn-success btn-sm" onclick="exportToExcel()">📊 Excel</button>
+        <button class="btn btn-blue btn-sm" onclick="shareOnWhatsApp()">📱 WhatsApp</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">📋 मासिक विवरण</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="printTable()">🖨️ प्रिंट</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="mainTable">
+          <thead>
+            <tr>
+              <th>क्र. स.</th>
+              <th>नाम</th>
+              <th>किस्त जमा</th>
+              <th>लोन (₹)</th>
+              <th>ब्याज (₹)</th>
+              <th>कुल योग (₹)</th>
+              <th>स्थिति</th>
+            </tr>
+          </thead>
+          <tbody id="mainTbody"></tbody>
+          <tfoot id="mainTfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY ENTRY -->
+  <div id="sec-entry" class="section">
+    <div class="info-banner">
+      ℹ️ <strong>हर महीने 15 तारीख</strong> को डेटा भरें। किस्त ₹1,000 फिक्स है। लोन और ब्याज मैन्युअल भरें। अगर किसी ने किस्त नहीं दी तो ❌ unchecked रखें।
+    </div>
+    <div class="month-bar">
+      <label>📅 महीना:</label>
+      <select id="entryMonth"></select>
+      <select id="entryYear"></select>
+      <button class="btn btn-primary" onclick="loadEntryForm()">📂 लोड करें</button>
+      <button class="btn btn-success" onclick="saveEntryData()">💾 सेव करें</button>
+      <button class="btn btn-purple" onclick="exportEntryToExcel()">📊 Excel</button>
+    </div>
+    <div id="entryFormWrap"></div>
+  </div>
+
+  <!-- LOANS -->
+  <div id="sec-loans" class="section">
+    <div class="info-banner">
+      ℹ️ 33 सदस्य × ₹1,000 = <strong>₹33,000</strong>। एक सदस्य को <strong>₹33,000</strong> लोन। <strong>1% ब्याज = ₹330</strong> जो 33 में बराबर बँटता है (₹10/सदस्य)।
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="openLoanModal()">➕ नया लोन दें</button>
+      <button class="btn btn-success btn-sm" onclick="exportLoansToExcel()">📊 Excel</button>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">💰 लोन रजिस्टर</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>नाम</th>
+              <th>लोन राशि</th>
+              <th>महीना</th>
+              <th>ब्याज (1%)</th>
+              <th>प्रति सदस्य</th>
+              <th>स्थिति</th>
+              <th>कार्य</th>
+            </tr>
+          </thead>
+          <tbody id="loanTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="sec-history" class="section">
+    <div class="action-row">
+      <button class="btn btn-success btn-sm" onclick="exportHistoryToExcel()">📊 पूरा इतिहास Excel</button>
+      <button class="btn btn-blue btn-sm" onclick="shareHistoryOnWhatsApp()">📱 WhatsApp पर भेजें</button>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">📋 सम्पूर्ण इतिहास</span>
+      </div>
+      <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div id="sec-members" class="section">
+    <div class="info-banner">
+      ℹ️ सभी 33 सदस्यों की जानकारी और फोटो। फोटो पर क्लिक करके अपलोड करें।
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary btn-sm" onclick="exportMembersToExcel()">📊 सदस्य सूची Excel</button>
+    </div>
+    <div id="membersContent"></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div id="sec-reports" class="section">
+    <div class="chart-container">
+      <div class="chart-title">📈 मासिक जमा राशि का ग्राफ</div>
+      <canvas id="collectionChart" height="200"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">🥧 लोन वितरण चार्ट</div>
+      <canvas id="loanChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- GOOGLE SYNC -->
+  <div id="sec-google" class="section">
+    <div class="google-sync-box">
+      <h4>🔵 Google Sheets Sync Guide</h4>
+      <p>Google Sheets से कनेक्ट करके हर महीने का डेटा ऑटोमैटिक सिंक करें। हर महीने अलग-अलग Sheet बनेगी।</p>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">🔵 Google Sheets सेटअप</span>
+      </div>
+      <div style="padding: 20px;">
+        <div class="form-group">
+          <label>📋 Step 1: Google Sheet URL (जहाँ डेटा भेजना है)</label>
+          <input type="text" id="googleSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/.../edit">
+        </div>
+        <div class="form-group">
+          <label>🔑 Step 2: Google Apps Script Web App URL</label>
+          <input type="text" id="googleScriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div style="background: var(--surface); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+          <h4 style="color: var(--gold); font-family: 'Tiro Devanagari Hindi', serif; margin-bottom: 10px;">📖 Setup Instructions:</h4>
+          <ol style="color: var(--text-muted); font-size: 13px; line-height: 1.8; padding-left: 20px;">
+            <li><strong>Google Sheet बनाएं</strong> - <a href="https://sheets.new" target="_blank" style="color: var(--blue);">sheets.new</a> पर जाएं</li>
+            <li><strong>Extensions → Apps Script</strong> खोलें</li>
+            <li>नीचे दिया <strong>Code Copy-Paste</strong> करें</li>
+            <li><strong>Deploy → New Deployment</strong> → Web App</li>
+            <li><strong>Access: Anyone</strong> सेलेक्ट करें</li>
+            <li><strong>URL Copy</strong> करके यहाँ पेस्ट करें</li>
+            <li><strong>Save & Sync</strong> बटन दबाएं</li>
+          </ol>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="saveGoogleConfigFromUI()">💾 Config सेव करें</button>
+          <button class="btn btn-success" onclick="syncToGoogle()">🔄 किस्त Sync करें</button>
+          <button class="btn btn-blue" onclick="syncLoansToGoogle()">💰 लोन Sync करें</button>
+          <button class="btn btn-purple" onclick="syncFromGoogle()">⬇️ Google से लाओ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">📜 Google Apps Script Code</span>
+        <button class="btn btn-sm btn-primary" onclick="copyScriptCode()">📋 कॉपी करें</button>
+      </div>
+      <div style="padding: 20px;">
+        <pre id="scriptCode" style="background: #1a1a1a; color: #4CAF50; padding: 15px; border-radius: 8px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; font-family: monospace; line-height: 1.6;"></pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LOAN MODAL -->
+<div class="modal-overlay" id="loanModal">
+  <div class="modal">
+    <h3>💰 नया लोन दें</h3>
+    <div class="form-group">
+      <label>सदस्य का नाम</label>
+      <select id="loanMember"></select>
+    </div>
+    <div class="form-group">
+      <label>महीना</label>
+      <select id="loanMonth"></select>
+    </div>
+    <div class="form-group">
+      <label>साल</label>
+      <select id="loanYear"></select>
+    </div>
+    <div class="form-group">
+      <label>लोन राशि (₹)</label>
+      <input type="number" id="loanAmount" value="33000" min="1" oninput="calculateInterest()">
+    </div>
+    <div class="form-group">
+      <label>ब्याज दर (%)</label>
+      <input type="number" id="loanRate" value="1" min="0" step="0.1" oninput="calculateInterest()">
+    </div>
+    <div class="form-group" style="background: rgba(255,107,0,0.1); padding: 10px; border-radius: 8px;">
+      <label style="color: var(--gold);">💡 ऑटो-कैलकुलेटेड:</label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+        <div style="text-align: center;">
+          <div style="font-size: 11px; color: var(--text-muted);">कुल ब्याज</div>
+          <div style="font-size: 18px; color: var(--gold); font-weight: bold;" id="calcInterest">₹330</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 11px; color: var(--text-muted);">प्रति सदस्य</div>
+          <div style="font-size: 18px; color: var(--green-light); font-weight: bold;" id="calcPerMember">₹10</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>नोट (वैकल्पिक)</label>
+      <input type="text" id="loanNote" placeholder="जैसे: शेष पोते ₹936">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:var(--surface);color:var(--text)" onclick="closeLoanModal()">रद्द करें</button>
+      <button class="btn btn-primary" onclick="saveLoan()">💾 सेव करें</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO MODAL -->
+<div class="modal-overlay" id="photoModal">
+  <div class="modal">
+    <h3>📸 सदस्य फोटो</h3>
+    <div class="form-group">
+      <label id="photoMemberName"></label>
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+      <div style="text-align: center; margin: 20px 0;">
+        <div id="photoPreview" style="width: 150px; height: 150px; border: 2px dashed var(--border); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--surface);">
+          <span style="font-size: 40px;">👤</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('photoInput').click()">📁 फोटो चुनें</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:var(--surface);color:var(--text)" onclick="closePhotoModal()">रद्द करें</button>
+      <button class="btn btn-primary" onclick="savePhoto()">💾 सेव करें</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-text">
+    🙏 मातेश्वरी मित्र बैंक — श्री कृष्ण गोपाल प्रजापति
+  </div>
+  <div class="footer-dev">
+    <span class="footer-heart">❤️</span> Developed by <strong>Dheeraj</strong> <span class="footer-heart">❤️</span>
+  </div>
+  <div style="margin-top: 10px; font-size: 12px; color: var(--text-muted);">
+    📱 संपर्क: WhatsApp Share | 📊 Excel Export | 📸 Photo Upload | 🔵 Google Sync
+  </div>
+</div>
+
+<script>
+
+const MEMBERS = [
+  "श्री कृष्ण गोपाल", "श्री धीरज प्रजापति", "श्री अजय प्रजापति", "श्री मयंक प्रजापति",
+  "श्री रामवीर सिंह", "श्री वीरेन्द्र प्रताप सिंह", "श्री लक्ष्मण सिंह", "श्री हेमेंद्र (सनी)",
+  "श्री कप्तान सिंह", "श्री गजेन्द्र सिंह", "श्री विक्रम सिंह", "श्री विनोद सिंह",
+  "श्री वीर सिंह", "श्री सतीश सिंह", "श्री देबी सिंह", "श्री हेमेंद्र सिंह",
+  "श्री फतेह सिंह", "श्री भंवर सिंह", "श्री भवानी सिंह", "श्री सुशील सिंह",
+  "श्री राजेंद्र सिंह", "श्री सम्पत शर्मा", "श्री देवेश शर्मा", "श्री बंसी लाल",
+  "श्री नरेश प्रजापति", "श्री पप्पू प्रजापति", "श्री सोहन प्रजापति", "श्री प्रेम माली",
+  "श्री शानू माली", "श्री कालू तेली", "श्री दिनेश तेली", "श्री कमल यादव", "श्री भेरुजी गुर्जर"
+];
+
+const MONTHS_HI = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितम्बर","अक्टूबर","नवम्बर","दिसम्बर"];
+
+const KEY_RECORDS = 'mmb_records_v2';
+const KEY_LOANS = 'mmb_loans_v2';
+const KEY_PHOTOS = 'mmb_photos';
+const KEY_GOOGLE = 'mmb_google_config';
+
+function getRecords() { try { return JSON.parse(localStorage.getItem(KEY_RECORDS)||'{}'); } catch(e){return{};} }
+function saveRecords(r) { localStorage.setItem(KEY_RECORDS, JSON.stringify(r)); }
+function getLoans() { try { return JSON.parse(localStorage.getItem(KEY_LOANS)||'[]'); } catch(e){return[];} }
+function saveLoans(l) { localStorage.setItem(KEY_LOANS, JSON.stringify(l)); }
+function getPhotos() { try { return JSON.parse(localStorage.getItem(KEY_PHOTOS)||'{}'); } catch(e){return{};} }
+function savePhotos(p) { localStorage.setItem(KEY_PHOTOS, JSON.stringify(p)); }
+function getGoogleConfig() { try { return JSON.parse(localStorage.getItem(KEY_GOOGLE)||'{}'); } catch(e){return{};} }
+function saveGoogleConfig(c) { localStorage.setItem(KEY_GOOGLE, JSON.stringify(c)); }
+
+function monthKey(m, y) { return `${y}-${String(m+1).padStart(2,'0')}`; }
+
+const now = new Date();
+let curMonth = now.getMonth();
+let curYear = now.getFullYear();
+let currentPhotoMember = null;
+
+function populateSelects() {
+  const years = [];
+  for(let y=2024; y<=2030; y++) years.push(y);
+
+  ['dashMonth','entryMonth','loanMonth'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = MONTHS_HI.map((m,i)=>`<option value="${i}" ${i===curMonth?'selected':''}>${m}</option>`).join('');
+  });
+  ['dashYear','entryYear','loanYear'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = years.map(y=>`<option value="${y}" ${y===curYear?'selected':''}>${y}</option>`).join('');
+  });
+
+  const lm = document.getElementById('loanMember');
+  if(lm) lm.innerHTML = MEMBERS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+
+  // Load Google config
+  const gc = getGoogleConfig();
+  if(gc.sheetUrl) document.getElementById('googleSheetUrl').value = gc.sheetUrl;
+  if(gc.scriptUrl) document.getElementById('googleScriptUrl').value = gc.scriptUrl;
+}
+
+function showToast(message, type='success') {
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  if(name==='history') renderHistory();
+  if(name==='members') renderMembers();
+  if(name==='loans') renderLoans();
+  if(name==='reports') renderCharts();
+  if(name==='entry') loadEntryForm();
+  if(name==='google') loadGoogleSection();
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const m = parseInt(document.getElementById('dashMonth').value);
+  const y = parseInt(document.getElementById('dashYear').value);
+  document.getElementById('dashBadge').textContent = `${MONTHS_HI[m]} ${y}`;
+  renderStats(m,y);
+  renderMainTable(m,y);
+}
+
+function renderStats(m,y) {
+  const records = getRecords();
+  const loans = getLoans();
+  const key = monthKey(m,y);
+  const monthData = records[key]||{};
+
+  let totalPaid=0, paidCount=0, totalLoan=0, totalInterest=0, totalKul=0;
+  for(let i=0;i<33;i++){
+    const d = monthData[i]||{};
+    if(d.paid){totalPaid+=1000;paidCount++;}
+    totalLoan += d.loan||0;
+    totalInterest += d.interest||0;
+    totalKul += (d.paid?1000:0) + (d.loan||0) + (d.interest||0);
+  }
+  const pote = monthData.pote||0;
+
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = `
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val">${paidCount}/33</div><div class="stat-lbl">किस्त जमा</div></div>
+    <div class="stat-card"><div class="stat-icon">💵</div><div class="stat-val">₹${totalPaid.toLocaleString('hi')}</div><div class="stat-lbl">कुल किस्त</div></div>
+    <div class="stat-card"><div class="stat-icon">🏦</div><div class="stat-val">₹${totalLoan.toLocaleString('hi')}</div><div class="stat-lbl">कुल लोन</div></div>
+    <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val">₹${totalInterest.toLocaleString('hi')}</div><div class="stat-lbl">कुल ब्याज</div></div>
+    <div class="stat-card"><div class="stat-icon">💎</div><div class="stat-val">₹${pote.toLocaleString('hi')}</div><div class="stat-lbl">पोते (शेष)</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">₹${totalKul.toLocaleString('hi')}</div><div class="stat-lbl">कुल योग</div></div>
+  `;
+}
+
+function renderMainTable(m,y) {
+  const records = getRecords();
+  const key = monthKey(m,y);
+  const monthData = records[key]||{};
+
+  let tbody = '';
+  let totKist=0, totLoan=0, totInterest=0, totKul=0;
+
+  for(let i=0;i<33;i++){
+    const d = monthData[i]||{};
+    const paid = d.paid ? 1000 : 0;
+    const loan = d.loan || 0;
+    const interest = d.interest || 0;
+    const kul = paid + loan + interest;
+
+    totKist+=paid; totLoan+=loan; totInterest+=interest; totKul+=kul;
+
+    const status = d.paid 
+      ? `<span class="pill pill-green">✓ जमा</span>` 
+      : (interest>0 ? `<span class="pill pill-purple">⚡ सिर्फ ब्याज</span>` : `<span class="pill pill-red">✗ बाकी</span>`);
+
+    tbody += `<tr class="${d.paid?'paid-row':'unpaid-row'}">
+      <td>${i+1}</td>
+      <td>${MEMBERS[i]}</td>
+      <td>${paid>0?`<span class="amount amount-green">₹1,000</span>`:'-'}</td>
+      <td>${loan>0?`<span class="amount amount-blue">₹${loan.toLocaleString('hi')}</span>`:'-'}</td>
+      <td>${interest>0?`<span class="amount amount-gold">₹${interest.toLocaleString('hi')}</span>`:'-'}</td>
+      <td>${kul>0?`<span class="amount amount-gold">₹${kul.toLocaleString('hi')}</span>`:'-'}</td>
+      <td>${status}</td>
+    </tr>`;
+  }
+
+  const pote = monthData.pote||0;
+
+  document.getElementById('mainTbody').innerHTML = tbody;
+  document.getElementById('mainTfoot').innerHTML = `
+    <tr>
+      <td colspan="2">कुल योग</td>
+      <td>₹${totKist.toLocaleString('hi')}</td>
+      <td>₹${totLoan.toLocaleString('hi')}</td>
+      <td>₹${totInterest.toLocaleString('hi')}</td>
+      <td>₹${totKul.toLocaleString('hi')}</td>
+      <td></td>
+    </tr>
+    ${pote>0?`<tr><td colspan="2">श्री पोते (शेष)</td><td colspan="5" style="text-align:center">₹${pote.toLocaleString('hi')}</td><td></td></tr>`:''}
+  `;
+}
+
+// ===================== ENTRY FORM (MANUAL) =====================
+function loadEntryForm() {
+  const m = parseInt(document.getElementById('entryMonth').value);
+  const y = parseInt(document.getElementById('entryYear').value);
+  const records = getRecords();
+  const key = monthKey(m,y);
+  const monthData = records[key]||{};
+
+  // Data loaded check - count existing entries
+  let hasData = false;
+  for(let i=0;i<33;i++) { if(monthData[i] && (monthData[i].paid || monthData[i].loan || monthData[i].interest)) { hasData=true; break; } }
+
+  let rows = '';
+  for(let i=0;i<33;i++){
+    const d = monthData[i]||{};
+    rows += `<tr class="${d.paid?'paid-row':'unpaid-row'}">
+      <td>${i+1}</td>
+      <td style="text-align:left;font-family:'Tiro Devanagari Hindi',serif;font-weight:600">${MEMBERS[i]}</td>
+      <td>
+        <div class="checkbox-wrapper">
+          <input type="checkbox" id="paid_${i}" ${d.paid?'checked':''} class="custom-checkbox" onchange="updateEntryTotal(${i})">
+        </div>
+      </td>
+      <td><input type="number" class="input-cell loan-input" id="loan_${i}" value="${d.loan||0}" min="0" placeholder="0" oninput="updateEntryTotal(${i})"></td>
+      <td><input type="number" class="input-cell interest-input" id="interest_${i}" value="${d.interest||0}" min="0" placeholder="0" oninput="updateEntryTotal(${i})"></td>
+      <td><input type="text" class="input-cell total-input" id="total_${i}" value="${(d.paid?1000:0)+(d.loan||0)+(d.interest||0)}" readonly></td>
+      <td id="status_${i}">${d.paid?'<span class="pill pill-green">✓</span>':'<span class="pill pill-red">✗</span>'}</td>
+    </tr>`;
+  }
+
+  document.getElementById('entryFormWrap').innerHTML = `
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">✍️ ${MONTHS_HI[m]} ${y} — मासिक एंट्री (मैन्युअल)</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-success btn-sm" onclick="markAllPaid(true)">✓ सभी जमा</button>
+          <button class="btn btn-danger btn-sm" onclick="markAllPaid(false)">✗ सभी बाकी</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>नाम</th>
+              <th>किस्त<br>₹1,000</th>
+              <th>लोन (₹)</th>
+              <th>ब्याज (₹)</th>
+              <th>कुल योग (₹)</th>
+              <th>स्थिति</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+          <tfoot id="entryTfoot"></tfoot>
+        </table>
+      </div>
+      <div style="padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border)">
+        <label style="font-family:'Tiro Devanagari Hindi',serif;font-size:13px;color:var(--text-muted)">पोते राशि (₹):</label>
+        <input type="number" id="poteAmt" value="${monthData.pote||0}" min="0" style="width:120px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-size:13px;outline:none">
+        <button class="btn btn-primary" onclick="saveEntryData()">💾 सेव करें</button>
+        <button class="btn btn-purple" onclick="exportEntryToExcel()">📊 Excel</button>
+      </div>
+      <div class="summary-box">
+        <div class="summary-title">📊 इस महीने का सारांश (ऑटो-अपडेट)</div>
+        <div class="summary-grid" id="entrySummary">
+          <div class="summary-item"><div class="label">कुल किस्त</div><div class="value" id="sumKist">₹0</div></div>
+          <div class="summary-item"><div class="label">कुल लोन</div><div class="value" id="sumLoan">₹0</div></div>
+          <div class="summary-item"><div class="label">कुल ब्याज</div><div class="value" id="sumInterest">₹0</div></div>
+          <div class="summary-item"><div class="label">कुल योग</div><div class="value" id="sumTotal">₹0</div></div>
+          <div class="summary-item"><div class="label">जमा सदस्य</div><div class="value" id="sumPaid">0/33</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  updateEntrySummary();
+  if(hasData) showToast('✅ ' + MONTHS_HI[m] + ' ' + y + ' का डेटा लोड हो गया!');
+  else showToast('📋 ' + MONTHS_HI[m] + ' ' + y + ' — नया महीना खाली है। डेटा भरें।', 'info');
+}
+
+function updateEntryTotal(i) {
+  const paid = document.getElementById('paid_'+i).checked ? 1000 : 0;
+  const loan = parseFloat(document.getElementById('loan_'+i).value) || 0;
+  const interest = parseFloat(document.getElementById('interest_'+i).value) || 0;
+  const total = paid + loan + interest;
+
+  document.getElementById('total_'+i).value = total;
+
+  const statusEl = document.getElementById('status_'+i);
+  if(paid > 0) {
+    statusEl.innerHTML = '<span class="pill pill-green">✓</span>';
+    document.getElementById('paid_'+i).closest('tr').className = 'paid-row';
+  } else if(interest > 0) {
+    statusEl.innerHTML = '<span class="pill pill-purple">⚡</span>';
+    document.getElementById('paid_'+i).closest('tr').className = 'unpaid-row';
+  } else {
+    statusEl.innerHTML = '<span class="pill pill-red">✗</span>';
+    document.getElementById('paid_'+i).closest('tr').className = 'unpaid-row';
+  }
+
+  updateEntrySummary();
+}
+
+function updateEntrySummary() {
+  let totKist=0, totLoan=0, totInterest=0, totKul=0, paidCount=0;
+
+  for(let i=0;i<33;i++){
+    const paid = document.getElementById('paid_'+i)?.checked ? 1000 : 0;
+    const loan = parseFloat(document.getElementById('loan_'+i)?.value) || 0;
+    const interest = parseFloat(document.getElementById('interest_'+i)?.value) || 0;
+
+    totKist += paid;
+    totLoan += loan;
+    totInterest += interest;
+    totKul += paid + loan + interest;
+    if(paid > 0) paidCount++;
+  }
+
+  document.getElementById('sumKist').textContent = `₹${totKist.toLocaleString('hi')}`;
+  document.getElementById('sumLoan').textContent = `₹${totLoan.toLocaleString('hi')}`;
+  document.getElementById('sumInterest').textContent = `₹${totInterest.toLocaleString('hi')}`;
+  document.getElementById('sumTotal').textContent = `₹${totKul.toLocaleString('hi')}`;
+  document.getElementById('sumPaid').textContent = `${paidCount}/33`;
+
+  // tfoot में भी total row अपडेट करो
+  const tfoot = document.getElementById('entryTfoot');
+  if(tfoot) {
+    tfoot.innerHTML = `<tr>
+      <td colspan="2" style="font-family:'Tiro Devanagari Hindi',serif;">🧮 कुल योग (${paidCount}/33 जमा)</td>
+      <td style="color:var(--green-light);font-size:13px;">₹${totKist.toLocaleString('hi')}</td>
+      <td style="color:var(--blue);font-size:13px;">₹${totLoan.toLocaleString('hi')}</td>
+      <td style="color:var(--gold-light);font-size:13px;">₹${totInterest.toLocaleString('hi')}</td>
+      <td style="color:var(--gold);font-size:14px;">₹${totKul.toLocaleString('hi')}</td>
+      <td></td>
+    </tr>`;
+  }
+}
+
+function markAllPaid(val) {
+  for(let i=0;i<33;i++){
+    const el = document.getElementById('paid_'+i);
+    if(el) {
+      el.checked = val;
+      updateEntryTotal(i);
+    }
+  }
+}
+
+function saveEntryData() {
+  const m = parseInt(document.getElementById('entryMonth').value);
+  const y = parseInt(document.getElementById('entryYear').value);
+  const records = getRecords();
+  const key = monthKey(m,y);
+
+  if(!records[key]) records[key]={};
+
+  for(let i=0;i<33;i++){
+    if(!records[key][i]) records[key][i]={};
+    records[key][i].paid     = document.getElementById('paid_'+i).checked;
+    records[key][i].loan     = parseFloat(document.getElementById('loan_'+i).value)     || 0;
+    records[key][i].interest = parseFloat(document.getElementById('interest_'+i).value) || 0;
+  }
+
+  const poteEl = document.getElementById('poteAmt');
+  records[key].pote = poteEl ? parseFloat(poteEl.value)||0 : 0;
+
+  saveRecords(records);
+  showToast(`✅ ${MONTHS_HI[m]} ${y} की एंट्री locally सेव हो गई!`);
+
+  // ---- AUTO SYNC TO GOOGLE SHEETS ----
+  syncMonthToGoogle(m, y, records[key]);
+}
+
+// Har save pe Google Sheet mein us mahine ki sheet update karo
+function syncMonthToGoogle(m, y, mData) {
+  const gc = getGoogleConfig();
+  if (!gc.scriptUrl || gc.scriptUrl.trim() === '') return; // URL nahi hai to silently skip
+
+  const sheetName = MONTHS_HI[m] + ' ' + y; // e.g. "मई 2026"
+  const members = [];
+
+  for (let i = 0; i < 33; i++) {
+    const d        = mData[i] || {};
+    const kist     = d.paid ? 1000 : 0;
+    const loan     = d.loan     || 0;
+    const interest = d.interest || 0;
+    const total    = kist + interest; // kul yog = kist + byaj
+    members.push({
+      sr:       i + 1,
+      name:     MEMBERS[i],
+      kist:     kist,
+      loan:     loan,
+      interest: interest,
+      total:    total,
+      status:   d.paid ? 'जमा ✓' : 'बाकी ✗'
+    });
+  }
+
+  const pote = mData.pote || 0;
+
+  // Build GET URL with data as JSON param
+  const payload = encodeURIComponent(JSON.stringify({ sheetName, members, pote }));
+  const url = gc.scriptUrl + '?action=saveMonth&data=' + payload;
+
+  fetch(url)
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        showToast('✅ Google Sheets में भी सेव हो गया! Sheet: ' + sheetName);
+      } else {
+        showToast('⚠️ Local save ✓ | Google error: ' + (res.error || 'unknown'), 'error');
+      }
+    })
+    .catch(() => {
+      showToast('💾 Local save ✓ | Google Sheets connect नहीं हुआ', 'info');
+    });
+}
+
+// ===================== LOANS =====================
+function calculateInterest() {
+  const amount = parseFloat(document.getElementById('loanAmount').value) || 33000;
+  const rate = parseFloat(document.getElementById('loanRate').value) || 1;
+  const interest = Math.round(amount * rate / 100);
+  const perMember = Math.floor(interest / 33);
+
+  document.getElementById('calcInterest').textContent = `₹${interest.toLocaleString('hi')}`;
+  document.getElementById('calcPerMember').textContent = `₹${perMember}`;
+}
+
+function renderLoans() {
+  const loans = getLoans();
+  if(loans.length===0){
+    document.getElementById('loanTbody').innerHTML = `<tr><td colspan="8"><div class="no-data"><div class="icon">💰</div>अभी कोई लोन नहीं है</div></td></tr>`;
+    return;
+  }
+  let html = '';
+  loans.forEach((l,idx)=>{
+    const byaj = Math.round(parseFloat(l.amount||0)*parseFloat(l.rate||1)/100);
+    const perMem = Math.floor(byaj/33);
+    html += `<tr>
+      <td>${idx+1}</td>
+      <td style="text-align:left;font-family:'Tiro Devanagari Hindi',serif">${MEMBERS[l.memberId]}</td>
+      <td><span class="amount amount-gold">₹${parseFloat(l.amount).toLocaleString('hi')}</span></td>
+      <td>${MONTHS_HI[l.month]} ${l.year}</td>
+      <td><span class="amount amount-green">₹${byaj}</span></td>
+      <td><span class="pill pill-gold">₹${perMem}/सदस्य</span></td>
+      <td>${l.closed?`<span class="pill pill-red">बंद</span>`:`<span class="pill pill-green">सक्रिय</span>`}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="closeLoan(${idx})">${l.closed?'हटाएं':'बंद करें'}</button></td>
+    </tr>`;
+    if(l.note) html += `<tr><td></td><td colspan="7" style="color:var(--text-muted);font-size:12px;font-family:'Tiro Devanagari Hindi',serif">📝 ${l.note}</td></tr>`;
+  });
+  document.getElementById('loanTbody').innerHTML = html;
+}
+
+function closeLoan(idx) {
+  const loans = getLoans();
+  if(loans[idx].closed){ loans.splice(idx,1); }
+  else { loans[idx].closed = true; }
+  saveLoans(loans);
+  renderLoans();
+}
+
+function openLoanModal() {
+  calculateInterest();
+  document.getElementById('loanModal').classList.add('open');
+}
+function closeLoanModal() {
+  document.getElementById('loanModal').classList.remove('open');
+}
+function saveLoan() {
+  const memberId = parseInt(document.getElementById('loanMember').value);
+  const month = parseInt(document.getElementById('loanMonth').value);
+  const year = parseInt(document.getElementById('loanYear').value);
+  const amount = parseFloat(document.getElementById('loanAmount').value)||33000;
+  const rate = parseFloat(document.getElementById('loanRate').value)||1;
+  const note = document.getElementById('loanNote').value.trim();
+
+  const loans = getLoans();
+  loans.push({id: Date.now(), memberId, month, year, amount, rate, note, closed:false});
+  saveLoans(loans);
+  closeLoanModal();
+  renderLoans();
+  showToast(`✅ ${MEMBERS[memberId]} को ₹${amount.toLocaleString('hi')} का लोन दर्ज किया गया!`);
+
+  // Auto-sync to Google Sheets
+  const gc = getGoogleConfig();
+  if (gc.scriptUrl) {
+    const loansWithName = loans.map(l => ({ ...l, memberName: MEMBERS[l.memberId] }));
+    fetch(gc.scriptUrl, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveLoans', loans: loansWithName })
+    }).then(() => showToast('✅ लोन Google Sheets में भी सेव हो गया!')).catch(()=>{});
+  }
+}
+
+// ===================== HISTORY =====================
+function renderHistory() {
+  const records = getRecords();
+  const loans = getLoans();
+  const keys = Object.keys(records).sort().reverse();
+
+  if(keys.length===0){
+    document.getElementById('historyContent').innerHTML = `<div class="no-data"><div class="icon">📋</div>कोई इतिहास नहीं है। पहले मासिक जमा एंट्री करें।</div>`;
+    return;
+  }
+
+  let html = '';
+  keys.forEach(key=>{
+    const [y,m] = key.split('-');
+    const mi = parseInt(m)-1;
+    const mData = records[key];
+    let paidCount=0, totalKist=0, totalLoan=0, totalInterest=0;
+    for(let i=0;i<33;i++){
+      const d = mData[i]||{};
+      if(d.paid){paidCount++;totalKist+=1000;}
+      totalLoan += d.loan||0;
+      totalInterest += d.interest||0;
+    }
+
+    html += `<div class="history-card">
+      <div class="history-card-header" onclick="toggleHistory('hd-${key}')">
+        <span>📅 ${MONTHS_HI[mi]} ${y}</span>
+        <span style="display:flex;gap:14px;font-size:12px;font-weight:400;color:var(--text-muted)">
+          <span>👥 ${paidCount}/33 जमा</span>
+          <span>💵 किस्त: ₹${totalKist.toLocaleString('hi')}</span>
+          ${totalLoan>0?`<span>🏦 लोन: ₹${totalLoan.toLocaleString('hi')}</span>`:''}
+          ${totalInterest>0?`<span>📈 ब्याज: ₹${totalInterest.toLocaleString('hi')}</span>`:''}
+          <span style="color:var(--saffron)">▼</span>
+        </span>
+      </div>
+      <div id="hd-${key}" style="display:none;overflow-x:auto">
+        <table>
+          <thead><tr><th>क्र.</th><th>नाम</th><th>किस्त</th><th>लोन</th><th>ब्याज</th><th>कुल</th></tr></thead>
+          <tbody>${buildHistoryRows(mi,parseInt(y),mData)}</tbody>
+        </table>
+        ${mData.pote>0?`<div style="padding:10px 18px;font-family:'Tiro Devanagari Hindi',serif;color:var(--text-muted);font-size:13px">💎 पोते: ₹${mData.pote}</div>`:''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('historyContent').innerHTML = html;
+}
+
+function buildHistoryRows(m,y,mData){
+  let r='';
+  for(let i=0;i<33;i++){
+    const d=mData[i]||{};
+    const paid = d.paid ? 1000 : 0;
+    const loan = d.loan || 0;
+    const interest = d.interest || 0;
+    const kul = paid + loan + interest;
+
+    r+=`<tr>
+      <td>${i+1}</td>
+      <td style="text-align:left;font-family:'Tiro Devanagari Hindi',serif">${MEMBERS[i]}</td>
+      <td>${d.paid?`<span class="pill pill-green">₹1,000</span>`:`<span class="pill pill-red">—</span>`}</td>
+      <td>${loan>0?`₹${loan.toLocaleString('hi')}`:'-'}</td>
+      <td>${interest>0?`₹${interest.toLocaleString('hi')}`:'-'}</td>
+      <td>${kul>0?`<strong>₹${kul.toLocaleString('hi')}</strong>`:'-'}</td>
+    </tr>`;
+  }
+  return r;
+}
+
+function toggleHistory(id){
+  const el=document.getElementById(id);
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+
+// ===================== MEMBERS =====================
+function renderMembers() {
+  const records = getRecords();
+  const loans = getLoans();
+  const photos = getPhotos();
+
+  let html = '';
+  MEMBERS.forEach((name,i)=>{
+    let totalKist=0, totalLoan=0, totalInterest=0;
+    Object.entries(records).forEach(([key,mData])=>{
+      if(mData[i]&&mData[i].paid) totalKist+=1000;
+      if(mData[i]&&mData[i].loan) totalLoan+=mData[i].loan;
+      if(mData[i]&&mData[i].interest) totalInterest+=mData[i].interest;
+    });
+    const memberLoans=loans.filter(l=>l.memberId==i);
+    memberLoans.forEach(l=>totalLoan+=parseFloat(l.amount||0));
+
+    const photoData = photos[i] || null;
+
+    html += `<div class="member-card">
+      <div class="photo-upload" onclick="openPhotoModal(${i})">
+        ${photoData ? `<img src="${photoData}" alt="${name}">` : '<span class="add-icon">📷</span>'}
+      </div>
+      <div class="member-info">
+        <div class="member-name">${i+1}. ${name}</div>
+        <div class="member-stats">
+          <div class="member-stat">💵 कुल किस्त: <strong style="color:var(--green-light)">₹${totalKist.toLocaleString('hi')}</strong></div>
+          <div class="member-stat">🏦 कुल लोन: <strong style="color:var(--blue)">₹${totalLoan.toLocaleString('hi')}</strong></div>
+          <div class="member-stat">📈 कुल ब्याज: <strong style="color:var(--gold)">₹${totalInterest.toLocaleString('hi')}</strong></div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('membersContent').innerHTML = html;
+}
+
+function openPhotoModal(memberId) {
+  currentPhotoMember = memberId;
+  document.getElementById('photoMemberName').textContent = MEMBERS[memberId];
+  const photos = getPhotos();
+  const preview = document.getElementById('photoPreview');
+  if (photos[memberId]) {
+    preview.innerHTML = `<img src="${photos[memberId]}" style="width:100%;height:100%;object-fit:cover;">`;
+  } else {
+    preview.innerHTML = '<span style="font-size:40px;">👤</span>';
+  }
+  document.getElementById('photoModal').classList.add('open');
+}
+
+function closePhotoModal() {
+  document.getElementById('photoModal').classList.remove('open');
+  currentPhotoMember = null;
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const preview = document.getElementById('photoPreview');
+    preview.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function savePhoto() {
+  if (currentPhotoMember === null) return;
+
+  const preview = document.getElementById('photoPreview');
+  const img = preview.querySelector('img');
+  if (!img) {
+    showToast('⚠️ कृपया पहले फोटो चुनें!', 'error');
+    return;
+  }
+
+  // localStorage में save (local backup)
+  const photos = getPhotos();
+  photos[currentPhotoMember] = img.src;
+  savePhotos(photos);
+
+  const memberId = currentPhotoMember;
+  const imgSrc = img.src;
+  closePhotoModal();
+  renderMembers();
+  showToast(`✅ ${MEMBERS[memberId]} की फोटो सेव हो गई!`);
+
+  // Google Drive में भी भेजो
+  const gc = getGoogleConfig();
+  if (gc.scriptUrl) {
+    showToast('🔄 Google Drive में अपलोड हो रही है...', 'info');
+    syncPhotoToGoogle(memberId, imgSrc)
+      .then(() => showToast('✅ फोटो Google Drive में भी सेव हो गई!'))
+      .catch(() => showToast('⚠️ Google Drive upload failed, local OK है।', 'error'));
+  }
+}
+
+// ===================== CHARTS =====================
+function renderCharts() {
+  const records = getRecords();
+  const loans = getLoans();
+  const keys = Object.keys(records).sort();
+
+  const labels = [];
+  const dataPoints = [];
+  keys.forEach(key => {
+    const [y,m] = key.split('-');
+    const mi = parseInt(m)-1;
+    labels.push(`${MONTHS_HI[mi]} ${y}`);
+    let total = 0;
+    const mData = records[key];
+    for(let i=0;i<33;i++){
+      if(mData[i]&&mData[i].paid) total+=1000;
+    }
+    dataPoints.push(total);
+  });
+
+  const ctx1 = document.getElementById('collectionChart');
+  if(ctx1) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'मासिक किस्त जमा (₹)',
+          data: dataPoints,
+          backgroundColor: 'rgba(255, 107, 0, 0.7)',
+          borderColor: 'rgba(255, 107, 0, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#FFF3E0' } } },
+        scales: {
+          y: { ticks: { color: '#C8964A' }, grid: { color: 'rgba(255,107,0,0.1)' } },
+          x: { ticks: { color: '#C8964A' }, grid: { color: 'rgba(255,107,0,0.1)' } }
+        }
+      }
+    });
+  }
+
+  const loanData = {};
+  loans.forEach(l => {
+    if(!loanData[MEMBERS[l.memberId]]) loanData[MEMBERS[l.memberId]] = 0;
+    loanData[MEMBERS[l.memberId]] += parseFloat(l.amount||0);
+  });
+
+  const ctx2 = document.getElementById('loanChart');
+  if(ctx2 && Object.keys(loanData).length > 0) {
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(loanData),
+        datasets: [{
+          data: Object.values(loanData),
+          backgroundColor: ['#FF6B00', '#FFB800', '#4CAF50', '#64B5F6', '#F44336', '#9C27B0', '#00BCD4', '#FF9800', '#795548', '#607D8B']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { color: '#FFF3E0', font: { size: 10 } } } }
+      }
+    });
+  }
+}
+
+// ===================== EXCEL EXPORT =====================
+function exportToExcel() {
+  const m = parseInt(document.getElementById('dashMonth').value);
+  const y = parseInt(document.getElementById('dashYear').value);
+  const records = getRecords();
+  const key = monthKey(m,y);
+  const monthData = records[key]||{};
+
+  const data = [];
+  data.push(['क्र. स.', 'नाम', 'मासिक किस्त', 'लोन', 'ब्याज', 'कुल योग', 'स्थिति']);
+
+  for(let i=0;i<33;i++){
+    const d = monthData[i]||{};
+    const paid = d.paid ? 1000 : 0;
+    const loan = d.loan || 0;
+    const interest = d.interest || 0;
+    const kul = paid + loan + interest;
+    let status = 'बाकी';
+    if(d.paid) status = 'जमा';
+    else if(interest > 0) status = 'सिर्फ ब्याज';
+    data.push([i+1, MEMBERS[i], paid, loan, interest, kul, status]);
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, `${MONTHS_HI[m]} ${y}`);
+  XLSX.writeFile(wb, `MitraBank_${MONTHS_HI[m]}_${y}.xlsx`);
+}
+
+function exportEntryToExcel() {
+  const m = parseInt(document.getElementById('entryMonth').value);
+  const y = parseInt(document.getElementById('entryYear').value);
+
+  const data = [['क्र. स.', 'नाम', 'किस्त जमा (₹1,000)', 'लोन (₹)', 'ब्याज (₹)', 'कुल योग (₹)', 'स्थिति']];
+
+  let totKist=0, totLoan=0, totInterest=0, totKul=0, paidCount=0;
+
+  for(let i=0;i<33;i++){
+    const paid = document.getElementById('paid_'+i)?.checked ? 1000 : 0;
+    const loan = parseFloat(document.getElementById('loan_'+i)?.value) || 0;
+    const interest = parseFloat(document.getElementById('interest_'+i)?.value) || 0;
+    const kul = paid + loan + interest;
+    let status = 'बाकी';
+    if(paid > 0) { status = 'जमा'; paidCount++; }
+    else if(interest > 0) status = 'सिर्फ ब्याज';
+    totKist += paid; totLoan += loan; totInterest += interest; totKul += kul;
+    data.push([i+1, MEMBERS[i], paid, loan, interest, kul, status]);
+  }
+
+  // Total row sabse neeche
+  data.push(['', 'कुल योग (' + paidCount + '/33 जमा)', totKist, totLoan, totInterest, totKul, '']);
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:5},{wch:22},{wch:18},{wch:12},{wch:12},{wch:14},{wch:12}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, MONTHS_HI[m] + ' ' + y);
+  XLSX.writeFile(wb, 'MitraBank_Entry_' + MONTHS_HI[m] + '_' + y + '.xlsx');
+  showToast('✅ Excel डाउनलोड! कुल: ₹' + totKul.toLocaleString('hi'));
+}
+
+function exportLoansToExcel() {
+  const loans = getLoans();
+  const data = [['क्र.', 'नाम', 'लोन राशि', 'महीना', 'साल', 'ब्याज (%)', 'कुल ब्याज', 'प्रति सदस्य', 'नोट', 'स्थिति']];
+
+  loans.forEach((l, idx) => {
+    const byaj = Math.round(parseFloat(l.amount||0)*parseFloat(l.rate||1)/100);
+    const perMem = Math.floor(byaj/33);
+    data.push([
+      idx+1, MEMBERS[l.memberId], l.amount, MONTHS_HI[l.month], l.year,
+      l.rate, byaj, perMem, l.note||'', l.closed ? 'बंद' : 'सक्रिय'
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Loans');
+  XLSX.writeFile(wb, `MitraBank_Loans.xlsx`);
+}
+
+function exportHistoryToExcel() {
+  const records = getRecords();
+  const keys = Object.keys(records).sort();
+
+  const data = [['महीना', 'साल', 'सदस्य', 'किस्त जमा', 'लोन', 'ब्याज', 'कुल', 'स्थिति']];
+
+  keys.forEach(key => {
+    const [y,m] = key.split('-');
+    const mi = parseInt(m)-1;
+    const mData = records[key];
+
+    for(let i=0;i<33;i++){
+      const d=mData[i]||{};
+      const paid = d.paid ? 1000 : 0;
+      const loan = d.loan || 0;
+      const interest = d.interest || 0;
+      const kul = paid + loan + interest;
+      let status = 'बाकी';
+      if(d.paid) status = 'जमा';
+      else if(interest > 0) status = 'सिर्फ ब्याज';
+
+      data.push([
+        MONTHS_HI[mi], y, MEMBERS[i],
+        paid, loan, interest, kul, status
+      ]);
+    }
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'History');
+  XLSX.writeFile(wb, `MitraBank_History.xlsx`);
+}
+
+function exportMembersToExcel() {
+  const records = getRecords();
+  const loans = getLoans();
+
+  const data = [['क्र. स.', 'नाम', 'कुल किस्त जमा', 'कुल लोन लिया', 'कुल ब्याज दिया', 'शेष राशि']];
+
+  MEMBERS.forEach((name,i)=>{
+    let totalKist=0, totalLoan=0, totalInterest=0;
+    Object.entries(records).forEach(([key,mData])=>{
+      if(mData[i]&&mData[i].paid) totalKist+=1000;
+      if(mData[i]&&mData[i].loan) totalLoan+=mData[i].loan;
+      if(mData[i]&&mData[i].interest) totalInterest+=mData[i].interest;
+    });
+    const memberLoans=loans.filter(l=>l.memberId==i);
+    memberLoans.forEach(l=>totalLoan+=parseFloat(l.amount||0));
+    const balance = totalKist + totalInterest - totalLoan;
+
+    data.push([i+1, name, totalKist, totalLoan, totalInterest, balance]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Members');
+  XLSX.writeFile(wb, `MitraBank_Members.xlsx`);
+}
+
+// ===================== WHATSAPP SHARE =====================
+function shareOnWhatsApp() {
+  const m = parseInt(document.getElementById('dashMonth').value);
+  const y = parseInt(document.getElementById('dashYear').value);
+  const records = getRecords();
+  const key = monthKey(m,y);
+  const monthData = records[key]||{};
+
+  let message = `📊 *मातेश्वरी मित्र बैंक* 📊\n`;
+  message += `📅 ${MONTHS_HI[m]} ${y}\n\n`;
+
+  let paidCount = 0, totalKist = 0, totalLoan = 0, totalInterest = 0;
+  for(let i=0;i<33;i++){
+    const d = monthData[i]||{};
+    if(d.paid){paidCount++;totalKist+=1000;}
+    totalLoan += d.loan||0;
+    totalInterest += d.interest||0;
+  }
+
+  message += `👥 *सदस्य:* 33\n`;
+  message += `✅ *जमा करने वाले:* ${paidCount}/33\n`;
+  message += `💵 *कुल किस्त:* ₹${totalKist.toLocaleString('hi')}\n`;
+  message += `🏦 *कुल लोन:* ₹${totalLoan.toLocaleString('hi')}\n`;
+  message += `📈 *कुल ब्याज:* ₹${totalInterest.toLocaleString('hi')}\n`;
+
+  if(monthData.pote>0){
+    message += `💎 *पोते:* ₹${monthData.pote}\n`;
+  }
+
+  message += `\n🙏 *श्री कृष्ण गोपाल प्रजापति*\n`;
+  message += `❤️ Developed by Dheeraj`;
+
+  const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+function shareHistoryOnWhatsApp() {
+  const records = getRecords();
+  const keys = Object.keys(records).sort().reverse();
+
+  let message = `📋 *मातेश्वरी मित्र बैंक - सम्पूर्ण इतिहास* 📋\n\n`;
+
+  keys.slice(0, 6).forEach(key => {
+    const [y,m] = key.split('-');
+    const mi = parseInt(m)-1;
+    const mData = records[key];
+    let paidCount=0, totalKist=0, totalLoan=0;
+    for(let i=0;i<33;i++){
+      const d = mData[i]||{};
+      if(d.paid){paidCount++;totalKist+=1000;}
+      totalLoan += d.loan||0;
+    }
+
+    message += `📅 *${MONTHS_HI[mi]} ${y}*\n`;
+    message += `👥 ${paidCount}/33 जमा\n`;
+    message += `💵 किस्त: ₹${totalKist.toLocaleString('hi')}\n`;
+    if(totalLoan > 0) message += `🏦 लोन: ₹${totalLoan.toLocaleString('hi')}\n`;
+    message += `\n`;
+  });
+
+  message += `🙏 *श्री कृष्ण गोपाल प्रजापति*\n`;
+  message += `❤️ Developed by Dheeraj`;
+
+  const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+// ===================== GOOGLE SHEETS SYNC =====================
+function loadGoogleSection() {
+  const gc = getGoogleConfig();
+  if(gc.sheetUrl) document.getElementById('googleSheetUrl').value = gc.sheetUrl;
+  if(gc.scriptUrl) document.getElementById('googleScriptUrl').value = gc.scriptUrl;
+
+  const scriptCode = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var action = data.action || 'saveMonth';
+
+    // ── 1. मासिक किस्त डेटा सेव ──
+    if (action === 'saveMonth') {
+      var sheetName = data.month + " " + data.year;
+      var sheet = ss.getSheetByName(sheetName);
+      if (!sheet) {
+        sheet = ss.insertSheet(sheetName);
+        sheet.getRange(1,1,1,7).setValues([["क्र.","नाम","किस्त","लोन","ब्याज","कुल","स्थिति"]]);
+        sheet.getRange(1,1,1,7).setFontWeight("bold").setBackground("#FF6B00").setFontColor("white");
+      }
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 1) sheet.getRange(2,1,lastRow-1,7).clear();
+      var rows = data.members.map(function(m,i){
+        return [i+1, m.name, m.paid?1000:0, m.loan||0, m.interest||0, m.total, m.status];
+      });
+      if (rows.length > 0) sheet.getRange(2,1,rows.length,7).setValues(rows);
+      var sr = rows.length + 3;
+      sheet.getRange(sr,1,1,2).setValues([["पोते (शेष)", data.pote||0]]);
+      sheet.getRange(sr,1,1,2).setFontWeight("bold").setBackground("#FFB800");
+      return ContentService.createTextOutput(JSON.stringify({success:true}));
+    }
+
+    // ── 2. लोन डेटा सेव ──
+    if (action === 'saveLoans') {
+      var ls = ss.getSheetByName("LOANS");
+      if (!ls) {
+        ls = ss.insertSheet("LOANS");
+        ls.getRange(1,1,1,8).setValues([["ID","सदस्य","राशि","महीना","वर्ष","ब्याज%","नोट","बंद"]]);
+        ls.getRange(1,1,1,8).setFontWeight("bold").setBackground("#1565C0").setFontColor("white");
+      }
+      var ll = ls.getLastRow();
+      if (ll > 1) ls.getRange(2,1,ll-1,8).clear();
+      var lrows = data.loans.map(function(l){
+        return [l.id, l.memberName, l.amount, l.month, l.year, l.rate, l.note||'', l.closed?'हाँ':'नहीं'];
+      });
+      if (lrows.length > 0) ls.getRange(2,1,lrows.length,8).setValues(lrows);
+      return ContentService.createTextOutput(JSON.stringify({success:true}));
+    }
+
+    // ── 3. फोटो सेव (Drive में) ──
+    if (action === 'savePhoto') {
+      var folder;
+      var folders = DriveApp.getFoldersByName("MitraBankPhotos");
+      if (folders.hasNext()) { folder = folders.next(); }
+      else { folder = DriveApp.createFolder("MitraBankPhotos"); }
+      var existing = folder.getFilesByName(data.memberId + ".jpg");
+      while (existing.hasNext()) { existing.next().setTrashed(true); }
+      var decoded = Utilities.base64Decode(data.photoBase64.split(',')[1]);
+      var blob = Utilities.newBlob(decoded, 'image/jpeg', data.memberId + ".jpg");
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      var url = "https://drive.google.com/uc?id=" + file.getId();
+      var ps = ss.getSheetByName("PHOTOS");
+      if (!ps) {
+        ps = ss.insertSheet("PHOTOS");
+        ps.getRange(1,1,1,3).setValues([["MemberID","नाम","DriveURL"]]);
+        ps.getRange(1,1,1,3).setFontWeight("bold").setBackground("#2E7D32").setFontColor("white");
+      }
+      var pdata = ps.getDataRange().getValues();
+      var found = false;
+      for (var pi=1; pi<pdata.length; pi++) {
+        if (pdata[pi][0] == data.memberId) {
+          ps.getRange(pi+1,3).setValue(url);
+          found = true; break;
+        }
+      }
+      if (!found) {
+        ps.appendRow([data.memberId, data.memberName, url]);
+      }
+      return ContentService.createTextOutput(JSON.stringify({success:true, url:url}));
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({error:"Unknown action"}));
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({error: err.toString()}));
+  }
+}
+
+function doGet(e) {
+  try {
+    var action = e.parameter.action;
+    var callback = e.parameter.callback;
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var result;
+
+    if (action === "list") {
+      var sheets = ss.getSheets().map(function(s){ return s.getName(); });
+      result = JSON.stringify({sheets:sheets});
+    }
+    else if (action === "getLoans") {
+      var ls = ss.getSheetByName("LOANS");
+      if (!ls) { result = JSON.stringify({loans:[]}); }
+      else {
+        var vals = ls.getDataRange().getValues();
+        var loans = [];
+        for (var i=1; i<vals.length; i++) {
+          if (!vals[i][0]) continue;
+          loans.push({id:vals[i][0], memberName:vals[i][1], amount:vals[i][2],
+            month:vals[i][3], year:vals[i][4], rate:vals[i][5], note:vals[i][6],
+            closed: vals[i][7]==='हाँ'});
+        }
+        result = JSON.stringify({loans:loans});
+      }
+    }
+    else if (action === "getPhotos") {
+      var ps = ss.getSheetByName("PHOTOS");
+      if (!ps) { result = JSON.stringify({photos:{}}); }
+      else {
+        var pvals = ps.getDataRange().getValues();
+        var photos = {};
+        for (var j=1; j<pvals.length; j++) {
+          if (pvals[j][0] !== '') photos[pvals[j][0]] = pvals[j][2];
+        }
+        result = JSON.stringify({photos:photos});
+      }
+    }
+    else if (action === "getMonth") {
+      var sheetName = e.parameter.month + " " + e.parameter.year;
+      var sheet = ss.getSheetByName(sheetName);
+      if (!sheet) { result = JSON.stringify({error:"not found"}); }
+      else {
+        var mdata = sheet.getDataRange().getValues();
+        result = JSON.stringify({data:mdata});
+      }
+    }
+    else {
+      result = JSON.stringify({message:"Mitra Bank API OK"});
+    }
+
+    // JSONP support — CORS fix for browser fetch
+    if (callback) {
+      return ContentService.createTextOutput(callback + '(' + result + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(result)
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch(err) {
+    var errResult = JSON.stringify({error:err.toString()});
+    var cb = e.parameter.callback;
+    if (cb) return ContentService.createTextOutput(cb + '(' + errResult + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+    return ContentService.createTextOutput(errResult).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+  document.getElementById('scriptCode').textContent = scriptCode;
+}
+
+function saveGoogleConfigFromUI() {
+  const scriptUrl = document.getElementById('googleScriptUrl').value.trim();
+  const sheetUrl = document.getElementById('googleSheetUrl').value.trim();
+  if (!scriptUrl) { showToast('⚠️ Script URL खाली है!', 'error'); return; }
+  saveGoogleConfig({ sheetUrl, scriptUrl });
+  showToast('✅ Google Config सेव हो गया!');
+}
+
+function copyScriptCode() {
+  const code = document.getElementById('scriptCode').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    showToast('✅ Code clipboard में कॉपी हो गया!');
+  });
+}
+
+// ── मासिक किस्त → Google Sheets ──
+function syncToGoogle() {
+  const gc = getGoogleConfig();
+  if (!gc.scriptUrl) { showToast('⚠️ पहले Script URL सेव करें!', 'error'); return; }
+  const records = getRecords();
+  const keys = Object.keys(records);
+  if (keys.length === 0) { showToast('⚠️ कोई डेटा नहीं!', 'error'); return; }
+
+  showToast('🔄 मासिक डेटा भेज रहे हैं...', 'info');
+  let done = 0;
+  keys.forEach(key => {
+    const [y, m] = key.split('-');
+    const mi = parseInt(m) - 1;
+    const mData = records[key];
+    const members = [];
+    for (let i = 0; i < 33; i++) {
+      const d = mData[i] || {};
+      const paid = d.paid ? 1000 : 0;
+      const loan = d.loan || 0;
+      const interest = d.interest || 0;
+      members.push({ name: MEMBERS[i], paid: d.paid || false, loan, interest, total: paid+loan+interest,
+        status: d.paid ? 'जमा' : (interest > 0 ? 'सिर्फ ब्याज' : 'बाकी') });
+    }
+    fetch(gc.scriptUrl, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'saveMonth', month: MONTHS_HI[mi], year: y, members, pote: mData.pote || 0 })
+    }).then(() => {
+      done++;
+      if (done === keys.length) showToast('✅ मासिक डेटा Google Sheets में सेव हो गया!');
+    }).catch(() => {
+      showToast('⚠️ Sync में error! Script URL चेक करें।', 'error');
+    });
+  });
+}
+
+// ── लोन डेटा → Google Sheets ──
+function syncLoansToGoogle() {
+  const gc = getGoogleConfig();
+  if (!gc.scriptUrl) { showToast('⚠️ पहले Script URL सेव करें!', 'error'); return; }
+  const loans = getLoans();
+  const loansWithName = loans.map(l => ({ ...l, memberName: MEMBERS[l.memberId] }));
+  showToast('🔄 लोन डेटा भेज रहे हैं...', 'info');
+  fetch(gc.scriptUrl, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'saveLoans', loans: loansWithName })
+  }).then(() => {
+    showToast('✅ लोन डेटा Google Sheets में सेव हो गया!');
+  }).catch(() => {
+    showToast('⚠️ लोन Sync में error!', 'error');
+  });
+}
+
+// ── फोटो → Google Drive ──
+function syncPhotoToGoogle(memberId, base64Data) {
+  const gc = getGoogleConfig();
+  if (!gc.scriptUrl) { showToast('⚠️ पहले Script URL सेव करें!', 'error'); return Promise.reject(); }
+  return fetch(gc.scriptUrl, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'savePhoto', memberId, memberName: MEMBERS[memberId], photoBase64: base64Data })
+  });
+}
+
+// ── JSONP helper — Google Apps Script GET को CORS bypass करता है ──
+function jsonpFetch(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = '_mmb_cb_' + Date.now();
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('timeout'));
+    }, 12000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    // callback param जोड़ो URL में
+    const sep = url.includes('?') ? '&' : '?';
+    script.src = url + sep + 'callback=' + cbName;
+    script.onerror = () => { cleanup(); reject(new Error('script load error')); };
+    document.head.appendChild(script);
+  });
+}
+
+// ── Google से लोन डेटा लाओ ──
+function syncFromGoogle() {
+  const gc = getGoogleConfig();
+  if (!gc.scriptUrl) { showToast('⚠️ पहले Script URL सेव करें!', 'error'); return; }
+  showToast('🔄 Google से डेटा ला रहे हैं...', 'info');
+
+  // Loans fetch — JSONP (CORS-safe)
+  jsonpFetch(gc.scriptUrl + '?action=getLoans')
+    .then(data => {
+      if (data.loans && data.loans.length > 0) {
+        const existing = getLoans();
+        const existingIds = new Set(existing.map(l => String(l.id)));
+        let added = 0;
+        data.loans.forEach(l => {
+          if (!existingIds.has(String(l.id))) {
+            existing.push({ id: l.id, memberId: MEMBERS.indexOf(l.memberName),
+              amount: l.amount, month: l.month, year: l.year, rate: l.rate,
+              note: l.note, closed: l.closed });
+            added++;
+          }
+        });
+        saveLoans(existing);
+        showToast(`✅ ${added} नए लोन sync हुए! कुल: ${existing.length}`);
+        renderLoans();
+      } else {
+        showToast('ℹ️ Google Sheets में कोई लोन नहीं मिला।');
+      }
+    })
+    .catch(() => {
+      // JSONP fail → plain fetch try करो (same-origin / proxy case के लिए)
+      fetch(gc.scriptUrl + '?action=getLoans')
+        .then(r => r.json())
+        .then(data => {
+          if (data.loans && data.loans.length > 0) {
+            const existing = getLoans();
+            const existingIds = new Set(existing.map(l => String(l.id)));
+            let added = 0;
+            data.loans.forEach(l => {
+              if (!existingIds.has(String(l.id))) {
+                existing.push({ id: l.id, memberId: MEMBERS.indexOf(l.memberName),
+                  amount: l.amount, month: l.month, year: l.year, rate: l.rate,
+                  note: l.note, closed: l.closed });
+                added++;
+              }
+            });
+            saveLoans(existing);
+            showToast(`✅ ${added} नए लोन sync हुए!`);
+            renderLoans();
+          } else {
+            showToast('ℹ️ Google Sheets में कोई लोन नहीं मिला।');
+          }
+        })
+        .catch(() => { showToast('⚠️ लोन fetch error! Script URL और CORS सेटिंग चेक करें।', 'error'); });
+    });
+
+  // Photos fetch — JSONP
+  jsonpFetch(gc.scriptUrl + '?action=getPhotos')
+    .then(data => {
+      if (data.photos && Object.keys(data.photos).length > 0) {
+        const existing = getPhotos();
+        Object.assign(existing, data.photos);
+        savePhotos(existing);
+        showToast('✅ फोटो URLs sync हुए!');
+        renderMembers();
+      }
+    })
+    .catch(() => {}); // silent fail for photos
+}
+
+// ===================== PRINT =====================
+function printTable() {
+  window.print();
+}
+
+// ===================== CLOSE MODAL ON OUTSIDE CLICK =====================
+document.getElementById('loanModal').addEventListener('click', function(e){
+  if(e.target===this) closeLoanModal();
+});
+document.getElementById('photoModal').addEventListener('click', function(e){
+  if(e.target===this) closePhotoModal();
+});
+
+// ===================== START =====================
+populateSelects();
+renderDashboard();
+
+</script>
+</body>
+</html>
